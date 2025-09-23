@@ -1,8 +1,9 @@
 gdown
 streamlit
-opencv-python
 tensorflow==2.12.0
 scikit-learn
 pandas
 joblib
 h5py
+Pillow
+
