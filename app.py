@@ -4,33 +4,28 @@ import os
 import gdown
 import pickle
 import numpy as np
-import cv2
+from PIL import Image
 import pandas as pd
 
-# Google Drive file ID from your link
+# Download model from Google Drive if not present
 file_id = '1_d1QdSbZD7iD3-RTcXjVl4tUt5Em9pyU'
 model_path = 'model.pkl'
 
-# Download model from Google Drive if not already present
 if not os.path.exists(model_path):
     download_url = f"https://drive.google.com/uc?id={file_id}"
     gdown.download(download_url, model_path, quiet=False)
 
-# Load the model
 model = joblib.load(model_path)
 
-# Load class indices mapping
 with open('classes.pkl', 'rb') as f:
     class_indices = pickle.load(f)
 
-# Load advisory dataset
 advisory = pd.read_csv('advisory.csv')
 
 def preprocess_image(uploaded_file):
-    file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
-    img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
-    img = cv2.resize(img, (224, 224))
-    img = img / 255.0
+    img = Image.open(uploaded_file).convert('RGB')
+    img = img.resize((224, 224))
+    img = np.array(img) / 255.0
     return np.expand_dims(img, axis=0)
 
 def get_advisory(breed):
