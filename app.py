@@ -13,7 +13,9 @@ if not os.path.exists(model_path):
     st.stop()
 
 try:
+    # Load model structure only (no weights)
     model = keras.models.load_model(model_path, compile=False)
+    # Load weights, skip shape mismatches
     model.load_weights(model_path, by_name=True, skip_mismatch=True)
 except Exception as e:
     st.error(f"Error loading model: {e}")
@@ -25,6 +27,7 @@ with open('classes.pkl', 'rb') as f:
 advisory = pd.read_csv('advisory.csv')
 
 def preprocess_image(uploaded_file):
+    # Convert to RGB because weights expect 3 channels
     img = Image.open(uploaded_file).convert("RGB")
     img = img.resize((224, 224))
     img_array = np.asarray(img) / 255.0
@@ -36,6 +39,7 @@ def get_advisory(breed):
     return record['feed_recommendation'], record['climate'], record['care_tip']
 
 st.title("Bovine Breed Recognition & Advisory")
+
 uploaded_file = st.file_uploader("Upload an image of cattle or buffalo")
 
 if uploaded_file:
