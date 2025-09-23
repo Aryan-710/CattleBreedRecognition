@@ -6,10 +6,11 @@ from PIL import Image
 import pandas as pd
 from tensorflow import keras
 
+# Load model and support files
 model_path = 'model.h5'
 
 if not os.path.exists(model_path):
-    st.error("Model file not found!")
+    st.error("Model file not found! Please upload model.h5.")
     st.stop()
 
 try:
@@ -24,15 +25,15 @@ with open('classes.pkl', 'rb') as f:
 advisory = pd.read_csv('advisory.csv')
 
 def preprocess_image(uploaded_file):
-    img = Image.open(uploaded_file).convert("RGB")
+    img = Image.open(uploaded_file).convert("RGB")  # Convert to RGB for 3-channel input
     img = img.resize((224, 224))
     img_array = np.asarray(img) / 255.0
-    img_array = np.expand_dims(img_array, axis=0)  # batch dimension
+    img_array = np.expand_dims(img_array, axis=0)  # Add batch dimension
     return img_array
 
 def get_advisory(breed):
-    record = advisory[advisory['breed'] == breed].iloc[0]
-    return record['feed_recommendation'], record['climate'], record['care_tip']
+    row = advisory[advisory['breed'] == breed].iloc[0]
+    return row['feed_recommendation'], row['climate'], row['care_tip']
 
 st.title("Bovine Breed Recognition & Advisory")
 
