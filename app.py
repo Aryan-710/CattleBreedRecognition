@@ -24,11 +24,10 @@ with open('classes.pkl', 'rb') as f:
 advisory = pd.read_csv('advisory.csv')
 
 def preprocess_image(uploaded_file):
-    img = Image.open(uploaded_file).convert("L")  # convert to grayscale
+    img = Image.open(uploaded_file).convert("RGB")
     img = img.resize((224, 224))
     img_array = np.asarray(img) / 255.0
-    img_array = np.expand_dims(img_array, axis=-1)  # add channel dimension (1 channel)
-    img_array = np.expand_dims(img_array, axis=0)   # add batch dimension
+    img_array = np.expand_dims(img_array, axis=0)  # batch dimension
     return img_array
 
 def get_advisory(breed):
