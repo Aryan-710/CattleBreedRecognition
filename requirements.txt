@@ -1,6 +1,6 @@
 gdown
 streamlit
-tensorflow==2.11.0
+tensorflow
 scikit-learn
 pandas
 joblib
