@@ -15,6 +15,7 @@ if not os.path.exists(model_path):
 
 try:
     model = keras.models.load_model(model_path)
+    st.write(f"Model input shape: {model.input_shape}")
 except Exception as e:
     st.error(f"Error loading model: {e}")
     st.stop()
