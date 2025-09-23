@@ -1,9 +1,6 @@
-gdown
 streamlit
-tensorflow
-scikit-learn
+tensorflow==2.12.0
+pillow
 pandas
-joblib
-h5py
-Pillow
-
+numpy
+scikit-learn
