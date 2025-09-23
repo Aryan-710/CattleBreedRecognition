@@ -13,10 +13,7 @@ if not os.path.exists(model_path):
     st.stop()
 
 try:
-    # Load model structure only (no weights)
-    model = keras.models.load_model(model_path, compile=False)
-    # Load weights, skip shape mismatches
-    model.load_weights(model_path, by_name=True, skip_mismatch=True)
+    model = keras.models.load_model(model_path)
 except Exception as e:
     st.error(f"Error loading model: {e}")
     st.stop()
@@ -27,11 +24,11 @@ with open('classes.pkl', 'rb') as f:
 advisory = pd.read_csv('advisory.csv')
 
 def preprocess_image(uploaded_file):
-    # Convert to RGB because weights expect 3 channels
-    img = Image.open(uploaded_file).convert("RGB")
+    img = Image.open(uploaded_file).convert("L")  # convert to grayscale
     img = img.resize((224, 224))
     img_array = np.asarray(img) / 255.0
-    img_array = np.expand_dims(img_array, axis=0)
+    img_array = np.expand_dims(img_array, axis=-1)  # add channel dimension (1 channel)
+    img_array = np.expand_dims(img_array, axis=0)   # add batch dimension
     return img_array
 
 def get_advisory(breed):
