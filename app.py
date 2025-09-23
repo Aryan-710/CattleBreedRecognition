@@ -6,7 +6,6 @@ from PIL import Image
 import pandas as pd
 from tensorflow import keras
 
-# Load model and support files
 model_path = 'model.h5'
 
 if not os.path.exists(model_path):
@@ -15,7 +14,7 @@ if not os.path.exists(model_path):
 
 try:
     model = keras.models.load_model(model_path)
-    st.write(f"Model input shape: {model.input_shape}")
+    st.write(f"Loaded model input shape: {model.input_shape}")
 except Exception as e:
     st.error(f"Error loading model: {e}")
     st.stop()
@@ -26,10 +25,10 @@ with open('classes.pkl', 'rb') as f:
 advisory = pd.read_csv('advisory.csv')
 
 def preprocess_image(uploaded_file):
-    img = Image.open(uploaded_file).convert("RGB")  # Convert to RGB for 3-channel input
+    img = Image.open(uploaded_file).convert("RGB")  # convert to RGB for 3-channel input
     img = img.resize((224, 224))
     img_array = np.asarray(img) / 255.0
-    img_array = np.expand_dims(img_array, axis=0)  # Add batch dimension
+    img_array = np.expand_dims(img_array, axis=0)  # batch dimension
     return img_array
 
 def get_advisory(breed):
@@ -49,3 +48,4 @@ if uploaded_file:
     st.markdown(f"**Recommended Feed:** {feed}")
     st.markdown(f"**Suitable Climate:** {climate}")
     st.markdown(f"**Care Tips:** {care}")
+
