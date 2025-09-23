@@ -7,11 +7,20 @@ import pandas as pd
 from tensorflow import keras
 import os
 st.write("Files in current directory:", os.listdir())
-model_path = 'model.h5'
+import os
+import requests
+
+model_url = "https://www.dropbox.com/scl/fi/iyozxpj7wtjhzi3fh5pxl/model.h5?rlkey=ryk3vu3jpuufysrpp6gfpjwwd&st=qfx5rtwu&dl=1"
+model_path = "model.h5"
 
 if not os.path.exists(model_path):
-    st.error("Model file not found! Please upload model.h5.")
-    st.stop()
+    response = requests.get(model_url, stream=True)
+    if response.status_code == 200:
+        with open(model_path, "wb") as f:
+            for chunk in response.iter_content(chunk_size=8192):
+                f.write(chunk)
+    else:
+        st.error(f"Failed to download model from Dropbox. Status code: {response.status_code}")
 
 try:
     model = keras.models.load_model(model_path)
