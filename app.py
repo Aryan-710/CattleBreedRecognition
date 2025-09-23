@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image
 import pandas as pd
 from tensorflow import keras
-
+import os
+st.write("Files in current directory:", os.listdir())
 model_path = 'model.h5'
 
 if not os.path.exists(model_path):
