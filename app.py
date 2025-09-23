@@ -1,54 +1,33 @@
 import streamlit as st
-import os
-import gdown
-import mimetypes
+from tensorflow import keras
 import pickle
 import numpy as np
 from PIL import Image
 import pandas as pd
-from tensorflow import keras
+import os
 
-# Google Drive file ID for your model.h5
-file_id = '1X2FpcJN_u3-uG7ZjCExUp6cWLWVdYKFJ'
 model_path = 'model.h5'
 
-# Download model from Drive if not exists
+# Confirm file exists in deployment file system
 if not os.path.exists(model_path):
-    download_url = f"https://drive.google.com/uc?id={file_id}"
-    gdown.download(download_url, model_path, quiet=False)
-
-# Check if the downloaded model file is valid binary HDF5 file, not HTML
-def is_valid_hdf5(filepath):
-    mimetype = mimetypes.guess_type(filepath)[0]
-    if mimetype != 'application/x-hdf':
-        with open(filepath, errors='ignore') as f:
-            start = f.read(512)
-            if '<html' in start.lower():
-                return False
-    return True
-
-if not is_valid_hdf5(model_path):
-    st.error("Downloaded model file is not valid. It looks like an HTML file, likely due to Google Drive download restrictions or link problems.")
+    st.error("Model file missing, please upload model.h5 via Streamlit Cloud Files panel!")
     st.stop()
 
-# Try loading model
 try:
     model = keras.models.load_model(model_path)
 except Exception as e:
     st.error(f"Error loading model: {e}")
     st.stop()
 
-# Load class indices dict
 with open('classes.pkl', 'rb') as f:
     class_indices = pickle.load(f)
 
-# Load advisory CSV
 advisory = pd.read_csv('advisory.csv')
 
-def preprocess_image(image_file):
-    img = Image.open(image_file).convert("RGB")
+def preprocess_image(uploaded_file):
+    img = Image.open(uploaded_file).convert('RGB')
     img = img.resize((224, 224))
-    img_array = np.asarray(img) / 255.0
+    img_array = np.array(img) / 255.0
     return np.expand_dims(img_array, axis=0)
 
 def get_advisory(breed):
@@ -57,7 +36,7 @@ def get_advisory(breed):
 
 st.title("Bovine Breed Recognition & Advisory")
 
-uploaded_file = st.file_uploader("Upload image of cattle or buffalo")
+uploaded_file = st.file_uploader("Upload an image of cattle or buffalo")
 
 if uploaded_file:
     img = preprocess_image(uploaded_file)
